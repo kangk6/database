@@ -1,0 +1,16 @@
+% 负责人：温芷滢
+\subsubsection*{任务2.2 记录迭代器（5分）\hfill \normalfont\small 负责人：温芷滢}
+
+\paragraph{1. 设计思路}
+\texttt{RmScan} 继承自 \texttt{RecScan}（源码文件：\texttt{src/record/rm\_scan.cpp}），用于按页号与槽号顺序遍历表中所有有效记录：
+\begin{itemize}[leftmargin=2em]
+    \item \textbf{初始化（\texttt{RmScan} 构造函数）}：从第 1 个数据页（\texttt{RM\_FIRST\_RECORD\_PAGE}）起始位置出发，调用 \texttt{next()} 将内部游标 \texttt{rid\_} 定位到第一条有效记录；若表为空，则置 \texttt{rid\_.page\_no = RM\_NO\_PAGE}。
+    \item \textbf{迭代推进（\texttt{next}）}：在当前页内借助 \texttt{Bitmap::next\_bit(true, ...)} 查找当前槽位之后的下一个有效槽位；若本页已扫描完毕，则及时 \texttt{unpin} 当前页并顺序扫描后续页面，直至找到有效槽位或遍历完所有页面（到达末尾时标记 \texttt{rid\_.page\_no = RM\_NO\_PAGE}）。
+    \item \textbf{结束判定（\texttt{is\_end}）}：判断 \texttt{rid\_.page\_no == RM\_NO\_PAGE} 即可。
+\end{itemize}
+
+\paragraph{2. 核心代码（带注释）}
+\begin{lstlisting}[caption={RmScan 核心实现（src/record/rm\_scan.cpp）}]
+// TODO：温芷滢完成任务 2.2 后，将带详细注释的核心实现粘贴于此
+// 包含：RmScan 构造函数, next, is_end, rid
+\end{lstlisting}

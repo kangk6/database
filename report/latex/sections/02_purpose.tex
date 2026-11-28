@@ -1,0 +1,9 @@
+% 负责人：程可涵
+\section{具体实验目的}
+
+\begin{enumerate}[leftmargin=2em]
+    \item 掌握教学型关系数据库管理系统 Rucbase 的实验环境配置、CMake 构建及 GoogleTest / CTest 单元测试流程。
+    \item 深入理解关系数据库底层存储系统的分层架构：磁盘页 I/O 管理 $\rightarrow$ 内存缓冲池与页面替换 $\rightarrow$ 堆文件定长记录组织与顺序扫描。
+    \item 独立设计与实现磁盘存储管理器（\texttt{DiskManager}）、LRU 替换策略（\texttt{LRUReplacer}）、缓冲池管理器（\texttt{BufferPoolManager}）、记录文件操作（\texttt{RmFileHandle}）以及记录扫描迭代器（\texttt{RmScan}），理解页表、引用计数、脏页写回、空闲页链表、位图管理及并发锁保护机制。
+    \item 通过全部 Lab 1 单元测试（\texttt{ctest --preset lab1}），验证存储管理子系统的正确性、健壮性与多线程并发安全性。
+\end{enumerate}

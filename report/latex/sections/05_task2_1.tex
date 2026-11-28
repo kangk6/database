@@ -1,0 +1,16 @@
+% 负责人：程可涵
+\subsubsection*{任务2.1 记录操作（5分）\hfill \normalfont\small 负责人：程可涵}
+
+\paragraph{1. 设计思路}
+\texttt{RmFileHandle} 在缓冲池之上管理表的定长记录（源码文件：\texttt{src/record/rm\_file\_handle.cpp}）。每个数据页内部由页头（\texttt{RmPageHdr}）、槽位位图（\texttt{Bitmap}）与定长记录槽位（\texttt{Slots}）组成，文件头 \texttt{file\_hdr\_} 维护空闲页链表头指针 \texttt{first\_free\_page\_no}：
+\begin{itemize}[leftmargin=2em]
+    \item \textbf{页面句柄辅助函数}：\texttt{fetch\_page\_handle} 校验页号合法性后从缓冲池取页；\texttt{create\_new\_page\_handle} 申请新页并初始化页头、清零位图、头插接入空闲页链表；\texttt{create\_page\_handle} 优先复用空闲页，无空闲页时创建新页；\texttt{release\_page\_handle} 在满页删除记录变为未满时将其重新链入空闲页链表头部。
+    \item \textbf{记录增删改查}：\texttt{get\_record} 按 \texttt{Rid} 定位槽位并拷贝构造 \texttt{RmRecord}；\texttt{insert\_record} 在未满页中查找首个空闲槽位写入数据、置位位图并递增记录数，若页面变满则更新 \texttt{file\_hdr\_.first\_free\_page\_no}；\texttt{delete\_record} 清除对应位图标志并递减记录数，若页面由满变未满则调用 \texttt{release\_page\_handle}；\texttt{update\_record} 覆盖指定槽位数据。每次操作结束后务必调用 \texttt{unpin\_page} 并正确传入脏标志，防止缓冲池页框泄漏。
+\end{itemize}
+
+\paragraph{2. 核心代码（带注释）}
+\begin{lstlisting}[caption={RmFileHandle 核心实现（src/record/rm\_file\_handle.cpp）}]
+// TODO：程可涵完成任务 2.1 后，将带详细注释的核心实现粘贴于此
+// 包含：fetch_page_handle, create_new_page_handle, create_page_handle,
+//       release_page_handle, get_record, insert_record, delete_record, update_record
+\end{lstlisting}

@@ -1,0 +1,17 @@
+% 负责人：康凯
+\section{开发环境与开发工具}
+
+\begin{itemize}[leftmargin=2em]
+    \item \textbf{操作系统与运行环境}：Windows 11 + WSL 2（Ubuntu 24.04.4 LTS）
+    \item \textbf{编译器与语言标准}：GCC 13.3.0（支持 C++20 标准）
+    \item \textbf{构建与解析工具}：CMake 3.28.3（使用项目自带的 CMake Presets）、Flex 2.6.4、Bison 3.8.2
+    \item \textbf{测试框架}：GoogleTest（通过 Git 子模块 \texttt{deps/googletest} 引入）、CTest、Python 3 + pytest 7.4.4
+    \item \textbf{代码开发与团队协作工具}：VS Code（Remote - WSL）、Git / GitHub 私有仓库（按模块分分支协作）、Overleaf（LaTeX 课程设计报告协作）
+\end{itemize}
+
+\paragraph{环境搭建关键步骤简述：}
+\begin{enumerate}[leftmargin=2em]
+    \item 在 WSL 2 的 Ubuntu 24.04 环境中安装编译与测试依赖（\texttt{build-essential}、\texttt{cmake}、\texttt{flex}、\texttt{bison}、\texttt{python3-pytest}）。
+    \item 使用 \texttt{git clone --recursive} 拉取 \texttt{rucbase-lab} 源码及 \texttt{deps/googletest} 子模块，并创建团队私有仓库与个人开发分支。
+    \item 执行 \texttt{cmake --preset debug} 与 \texttt{cmake --build --preset debug -j \$(nproc)} 完成初次编译，运行 \texttt{ctest --preset lab1} 验证测试环境就绪。
+\end{enumerate}

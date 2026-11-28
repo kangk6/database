@@ -1,0 +1,32 @@
+% 负责人：康凯
+\subsubsection*{任务1.1 磁盘存储管理器（10分）\hfill \normalfont\small 负责人：康凯}
+
+\paragraph{1. 设计思路}
+\texttt{DiskManager} 位于存储系统最底层（源码文件：\texttt{src/storage/disk\_manager.cpp}），负责封装 Linux POSIX 文件系统调用，实现按页读写与文件生命周期管理：
+\begin{itemize}[leftmargin=2em]
+    \item \textbf{页面读写（\texttt{read\_page} / \texttt{write\_page}）}：根据页号计算字节偏移量 $\text{offset} = \text{page\_no} \times \text{PAGE\_SIZE}$，调用 \texttt{lseek()} 定位后使用 \texttt{read()} / \texttt{write()} 完成读写；若实际读写字节数与 \texttt{num\_bytes} 不符，抛出 \texttt{InternalError}。
+    \item \textbf{文件管理（\texttt{create\_file} / \texttt{destroy\_file} / \texttt{open\_file} / \texttt{close\_file}）}：借助 \texttt{path2fd\_} 与 \texttt{fd2path\_} 双向映射表维护已打开文件状态，严格处理重复创建（\texttt{FileExistsError}）、文件不存在（\texttt{FileNotFoundError}）、未关闭即删除或未打开即关闭（\texttt{FileNotClosedError} / \texttt{FileNotOpenError}）等异常情况。
+\end{itemize}
+
+\paragraph{2. 核心代码（带注释）}
+\begin{lstlisting}[caption={DiskManager 核心实现（src/storage/disk\_manager.cpp）}]
+// TODO：康凯完成任务 1.1 后，将带详细注释的核心实现粘贴于此
+// 包含：write_page, read_page, create_file, destroy_file, open_file, close_file
+\end{lstlisting}
+
+\vspace{0.5em}
+
+\subsubsection*{任务1.2 缓冲池替换策略（10分）\hfill \normalfont\small 负责人：康凯}
+
+\paragraph{1. 设计思路}
+\texttt{LRUReplacer} 负责在缓冲池满时选择最近最少使用的未固定帧进行淘汰（源码文件：\texttt{src/replacer/lru\_replacer.cpp}）：
+\begin{itemize}[leftmargin=2em]
+    \item \textbf{数据结构}：采用双向链表 \texttt{LRUlist\_}（队头存放最近被 \texttt{unpin} 的帧，队尾存放最久未被使用的淘汰候选帧）配合哈希表 \texttt{LRUhash\_}（映射 \texttt{frame\_id} 到链表迭代器），保证 \texttt{victim}、\texttt{pin}、\texttt{unpin} 均为 $O(1)$ 时间复杂度。
+    \item \textbf{并发控制}：所有对外操作均通过 \texttt{std::scoped\_lock lock\{latch\_\}} 加锁保护，避免多线程竞争导致链表和哈希表不一致。
+\end{itemize}
+
+\paragraph{2. 核心代码（带注释）}
+\begin{lstlisting}[caption={LRUReplacer 核心实现（src/replacer/lru\_replacer.cpp）}]
+// TODO：康凯完成任务 1.2 后，将带详细注释的核心实现粘贴于此
+// 包含：victim, pin, unpin, Size
+\end{lstlisting}
