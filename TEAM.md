@@ -1,8 +1,8 @@
 # 《数据库系统实验》课程设计小组分工与协作说明
 
 **课题名称**：Rucbase 实验配置与存储管理（Lab 1）  
-**代码仓库**：GitHub **私有仓库（Private）**（遵守 RUCBase 官方规定，请勿公开包含实验答案的仓库）  
-**报告协作**：Overleaf（使用 `report/latex/` 下的模块化 LaTeX 模板，编译器选择 **XeLaTeX**）
+**代码仓库**：GitHub 协作仓库（遵守 RUCBase 官方规定，建议提交实现代码前设为 Private）  
+**报告协作**：Overleaf 在线协作（编译器选择 **XeLaTeX**，本代码仓库不存放报告文件）
 
 ---
 
@@ -21,10 +21,8 @@
 
 ## 二、Overleaf 报告协作说明
 
-1. 将 `report/rucbase_lab1_overleaf.zip` 直接上传到 Overleaf（**New Project → Upload Project**）。
-2. **重要**：点击 Overleaf 左上角 **Menu → Compiler**，务必改为 **XeLaTeX**（否则中文无法编译）。
-3. 在 Overleaf 右上角点击 **Share**，邀请其余三位同学共同编辑。
-4. 每位同学只需编辑自己对应的 `sections/*.tex` 文件，测试截图上传到 `images/` 目录后取消 `07_testing.tex` 中对应的 `\includegraphics` 注释即可。
+1. 在 Overleaf 中打开小组共享的 LaTeX 报告项目（编译器需设为 **XeLaTeX**）。
+2. 每位同学只需编辑自己对应的 `sections/*.tex` 文件，测试截图上传到 `images/` 目录后取消 `07_testing.tex` 中对应的 `\includegraphics` 注释即可。
 
 ---
 
@@ -32,8 +30,8 @@
 
 ### 1. 首次克隆（务必带 `--recursive`，否则缺少 GoogleTest）
 ```bash
-git clone --recursive <本私有仓库地址>
-cd <仓库目录>
+git clone --recursive https://github.com/kangk6/database.git
+cd database
 ```
 
 ### 2. 切换到自己的开发分支
