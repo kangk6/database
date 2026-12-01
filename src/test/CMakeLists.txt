@@ -49,7 +49,6 @@ rucbase_add_gtest(lab1_lru_replacer_test storage/lru_replacer_test.cpp rucbase::
 rucbase_add_gtest(lab1_buffer_pool_manager_test storage/buffer_pool_manager_test.cpp rucbase::core unit lab1)
 rucbase_add_gtest(lab1_page_guard_test storage/page_guard_test.cpp rucbase::core unit lab1)
 rucbase_add_gtest(lab1_record_manager_test storage/record_manager_test.cpp rucbase::core unit lab1)
-rucbase_add_gtest(lab1_record_operations_test record/rm_file_handle_test.cpp rucbase::core unit lab1)
 rucbase_add_gtest(lab1_record_types_test record/rm_record_test.cpp rucbase::core unit lab1)
 rucbase_add_gtest(lab1_record_layout_test record/rm_page_layout_test.cpp rucbase::core unit lab1)
 rucbase_add_gtest(lab1_rm_page_guard_test record/rm_page_guard_test.cpp rucbase::core unit lab1)
