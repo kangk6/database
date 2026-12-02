@@ -136,7 +136,9 @@ TEST_F(QueryPlanningTest, PreservesParsedAstAndAnalyzedConditionsDuringPlanning)
 
     auto query = analyzer_.analyze(parsed.statement);
     ASSERT_EQ(query->bound_statement.get(), parsed.statement.get());
-    EXPECT_EQ(parsed.statement->kind(), ast::StatementKind::Select);
+    // Avoid the GCC 11/GoogleTest enum stream-printer instantiation issue.
+    EXPECT_EQ(static_cast<int>(parsed.statement->kind()),
+              static_cast<int>(ast::StatementKind::Select));
     table_ref = std::dynamic_pointer_cast<ast::TableRef>(select_stmt->from);
     ASSERT_NE(table_ref, nullptr);
     EXPECT_EQ(std::get<std::string>(table_ref->source), parsed_table);
