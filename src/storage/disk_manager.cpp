@@ -18,6 +18,33 @@
 
 namespace fs = std::filesystem;
 
+namespace {
+
+// 通过 (st_dev, st_ino) 查找与 path 指向同一物理文件的已打开 fd。
+// 这样无论路径写成 "a.bin"、"./a.bin" 还是绝对路径，都能准确识别为同一个文件，
+// 同时保留 fd2path_ 中原始路径名不变。
+int find_open_fd(const std::unordered_map<std::string, int>& path2fd,
+                 const std::unordered_map<int, std::string>& fd2path,
+                 const std::string& path) {
+    if (auto it = path2fd.find(path); it != path2fd.end()) {
+        return it->second;
+    }
+    struct stat target_st {};
+    if (stat(path.c_str(), &target_st) != 0) {
+        return -1;
+    }
+    for (const auto& [open_fd, _] : fd2path) {
+        struct stat open_st {};
+        if (fstat(open_fd, &open_st) == 0 && open_st.st_dev == target_st.st_dev &&
+            open_st.st_ino == target_st.st_ino) {
+            return open_fd;
+        }
+    }
+    return -1;
+}
+
+}  // namespace
+
 DiskManager::DiskManager() = default;
 
 /**
@@ -147,8 +174,8 @@ void DiskManager::destroy_file(const std::string& path) {
     if (!is_file(path)) {
         throw FileNotFoundError(path);
     }
-    if (path2fd_.contains(path)) {
-        throw InternalError("cannot remove open file " + path);
+    if (find_open_fd(path2fd_, fd2path_, path) != -1) {
+        throw FileNotClosedError(path);
     }
     if (unlink(path.c_str()) == -1) {
         throw UnixError();
@@ -167,8 +194,8 @@ int DiskManager::open_file(const std::string& path) {
     if (!is_file(path)) {
         throw FileNotFoundError(path);
     }
-    if (path2fd_.contains(path)) {
-        return path2fd_[path];
+    if (int open_fd = find_open_fd(path2fd_, fd2path_, path); open_fd != -1) {
+        return open_fd;
     }
     int fd = open(path.c_str(), O_RDWR);
     if (fd == -1) {
