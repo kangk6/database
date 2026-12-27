@@ -5,7 +5,10 @@
 
 #include "disk_manager.h"
 
-/** @brief 寻找可用帧。两个私有辅助函数均由已持有 latch_ 的调用方使用。 */
+/**
+ * @brief 获取一个可用缓冲帧，优先从空闲帧链表取帧，无空闲帧时由 LRU 替换器选择淘汰目标。
+ * @pre 调用方已持有 latch_。
+ */
 bool BufferPoolManager::find_victim_page(frame_id_t* frame_id) {
     if (!free_list_.empty()) {
         *frame_id = free_list_.front();
@@ -15,7 +18,10 @@ bool BufferPoolManager::find_victim_page(frame_id_t* frame_id) {
     return replacer_->victim(frame_id);
 }
 
-/** @brief 保存旧脏页并重置帧；无效的新页号表示回收，不建立页表映射。 */
+/**
+ * @brief 写回旧脏页并重置缓冲帧元数据；新页面标识无效时表示回收帧，不建立新页表映射。
+ * @pre 调用方已持有 latch_。
+ */
 void BufferPoolManager::update_page(Page* page, PageId new_page_id, frame_id_t new_frame_id) {
     if (page->is_dirty_) {
         disk_manager_->write_page(page->id_.fd, page->id_.page_no, page->data_, PAGE_SIZE);
@@ -30,7 +36,7 @@ void BufferPoolManager::update_page(Page* page, PageId new_page_id, frame_id_t n
     }
 }
 
-/** @brief 获取并固定指定页；没有可用帧时返回空指针。 */
+/** @brief 获取并固定指定页面；页表命中时直接复用，未命中时申请缓冲帧并从磁盘读入。 */
 Page* BufferPoolManager::fetch_page(PageId page_id) {
     std::scoped_lock lock{latch_};
     auto it = page_table_.find(page_id);
@@ -46,11 +52,12 @@ Page* BufferPoolManager::fetch_page(PageId page_id) {
     }
     Page* page = &pages_[frame_id];
     ++page->pin_count_;
+    // 页面被固定后须从可淘汰集合移除，防止使用期间被换出
     replacer_->pin(frame_id);
     return page;
 }
 
-/** @brief 释放一次引用，保留已有脏标记，最后一次释放后才允许淘汰。 */
+/** @brief 解除一次页面固定，保留已有脏标记，仅在引用计数减至 0 时允许参与淘汰。 */
 bool BufferPoolManager::unpin_page(PageId page_id, bool is_dirty) {
     std::scoped_lock lock{latch_};
     auto it = page_table_.find(page_id);
@@ -61,6 +68,7 @@ bool BufferPoolManager::unpin_page(PageId page_id, bool is_dirty) {
     if (page.pin_count_ == 0) {
         return false;
     }
+    // 采用逻辑或合并脏标记，避免后续只读调用传入 false 覆盖已有的修改状态
     page.is_dirty_ = page.is_dirty_ || is_dirty;
     if (--page.pin_count_ == 0) {
         replacer_->unpin(it->second);
@@ -68,7 +76,7 @@ bool BufferPoolManager::unpin_page(PageId page_id, bool is_dirty) {
     return true;
 }
 
-/** @brief 强制写回驻留页，不改变引用计数和替换顺序。 */
+/** @brief 强制写回指定驻留页面到磁盘，不改变其引用计数和淘汰顺序。 */
 bool BufferPoolManager::flush_page(PageId page_id) {
     std::scoped_lock lock{latch_};
     auto it = page_table_.find(page_id);
@@ -81,7 +89,7 @@ bool BufferPoolManager::flush_page(PageId page_id) {
     return true;
 }
 
-/** @brief 创建并固定一个空白页；池满且无可淘汰帧时不分配页号。 */
+/** @brief 创建并固定一个空白页面；先确认存在可用缓冲帧再分配页号，避免池满时浪费页号。 */
 Page* BufferPoolManager::new_page(PageId* page_id) {
     std::scoped_lock lock{latch_};
     frame_id_t frame_id;
@@ -97,7 +105,7 @@ Page* BufferPoolManager::new_page(PageId* page_id) {
     return page;
 }
 
-/** @brief 移除未被固定的驻留页，将帧归还空闲表。 */
+/** @brief 移除未被固定的驻留页面并将缓冲帧归还空闲帧链表（仅回收缓冲池页面，不删除磁盘文件）。 */
 bool BufferPoolManager::delete_page(PageId page_id) {
     std::scoped_lock lock{latch_};
     auto it = page_table_.find(page_id);
@@ -110,12 +118,13 @@ bool BufferPoolManager::delete_page(PageId page_id) {
         return false;
     }
     update_page(page, PageId{}, frame_id);
+    // 归还空闲帧链表前须将其从替换器移除，防止帧同时出现在两个结构中
     replacer_->pin(frame_id);
     free_list_.push_back(frame_id);
     return true;
 }
 
-/** @brief 写回指定文件的全部驻留页；直接处理，避免嵌套获取同一把锁。 */
+/** @brief 写回指定文件的全部驻留页面；直接持锁遍历处理，避免嵌套调用 flush_page 重复加锁。 */
 void BufferPoolManager::flush_all_pages(int fd) {
     std::scoped_lock lock{latch_};
     for (const auto& [page_id, frame_id] : page_table_) {
